@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* Basic styles for profile page - integrate with your main CSS */
+      .profile-header { font-size: 2em; color: #2c3e50; text-align: center; margin-bottom: 30px; }
+        .profile-details h2 { color: #34495e; margin-bottom: 20px; text-align: center; }
+        .detail-group { border: 1px solid #eee; border-radius: 6px; padding: 20px; margin-bottom: 25px; background-color: #fdfdfd; }
+        .detail-group h3 { color: #2980b9; margin-top: 0; margin-bottom: 15px; border-bottom: 2px solid #e7f3f9; padding-bottom: 10px; }
+        .detail-group p { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dotted #ececec; }
+        .detail-group p:last-child { border-bottom: none; }
+        .detail-group strong { color: #555; flex-basis: 40%; text-align: left; }
+        .detail-group span { flex-basis: 55%; text-align: right; font-weight: normal; color: #666; }
+        .list-item { margin-left: 20px; padding: 5px 0; color: #666; }
+
+        .action-container { text-align: center; margin-top: 30px; display: flex; justify-content: center; gap: 15px; }
+        .action-btn { background-color: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-size: 1em; transition: background-color 0.3s ease; }
+        .action-btn:hover { background-color: #2980b9; }
+        .delete-staff-btn { background-color: #dc3545; /* Red color for delete */ }
+        .delete-staff-btn:hover { background-color: #c82333; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="content">
+        <header class="profile-header">
+            Staff Profile
+        </header>
+
+        <main>
+            <section class="profile-details">
+                <h2><%= staff.name ? staff.name : 'DATA NOT AVAILABLE' %>'s Profile</h2>
+
+                <div class="detail-group">
+                    <h3>Basic Information</h3>
+                    <p><strong>Staff ID:</strong> <span><%= staff._id ? staff._id : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Name:</strong> <span><%= staff.name ? staff.name : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Email:</strong> <span><%= staff.email ? staff.email : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Phone:</strong> <span><%= staff.phone ? staff.phone : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Position:</strong> <span><%= staff.position ? staff.position : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Date of Joining:</strong> <span><%= staff.dateOfJoining ? new Date(staff.dateOfJoining).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'DATA NOT AVAILABLE' %></span></p>
+                </div>
+
+                <div class="detail-group">
+                    <h3>Hourly & Salary Details</h3>
+                    <p><strong>Salary Per Hour (Day):</strong> <span>INR <%= staff.salaryPerHour != null ? staff.salaryPerHour.toFixed(2) : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Salary Per Hour (Night):</strong> <span>INR <%= staff.salaryPerNightHour != null ? staff.salaryPerNightHour.toFixed(2) : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Declared Hour Salary:</strong> <span>INR <%= staff.declaredHourSalary != null ? staff.declaredHourSalary.toFixed(2) : 'DATA NOT AVAILABLE' %></span></p>
+                  
+                
+
+                    <div class="detail-group">
+                        <h3>Current Month's Hours (<%= staff.monthlyHours ? staff.monthlyHours.monthYear : 'N/A' %>)</h3>
+                        <p><strong>Hours Worked:</strong> <span><%= staff.monthlyHours && staff.monthlyHours.HoursWorked != null ? staff.monthlyHours.HoursWorked.toFixed(2) : '0.00' %> hours</span></p>
+                        <p><strong>Total Hours:</strong> <span><%= staff.monthlyHours && staff.monthlyHours.totalHours != null ? staff.monthlyHours.totalHours.toFixed(2) : '0.00' %> hours</span></p>
+                        <p><strong>Extra Hours:</strong> <span><%= staff.monthlyHours && staff.monthlyHours.extraHours != null ? staff.monthlyHours.extraHours.toFixed(2) : '0.00' %> hours</span></p>
+                        <p><strong>Morning Hours:</strong> <span><%= staff.morningHours != null ? staff.morningHours.toFixed(2) : '0.00' %> hours</span></p>
+                        <p><strong>Night Hours:</strong> <span><%= staff.nightHours != null ? staff.nightHours.toFixed(2) : '0.00' %> hours</span></p>
+                        <p><strong>Last Daily Update:</strong> <span><%= staff.monthlyHours && staff.monthlyHours.lastDailyUpdate ? new Date(staff.monthlyHours.lastDailyUpdate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'DATA NOT AVAILABLE' %></span></p>
+                    </div>
+
+                <div class="detail-group">
+                    <h3>Calculated Payments & Deductions</h3>
+                    <p><strong>Total Hours Payment:</strong> <span>INR <%= staff.totalHoursPayment != null ? staff.totalHoursPayment.toFixed(2) : 'N/A' %></span></p>
+   
+                   <p><strong>Morning Total Payment:</strong> <span>INR <%= staff.calculatedMorningPayment != null ? staff.calculatedMorningPayment.toFixed(2) : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Night Total Payment:</strong> <span>INR <%= staff.calculatedNightPayment != null ? staff.calculatedNightPayment.toFixed(2) : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Gross Total Payment:</strong> <span>INR <%= staff.grossTotalPayment != null ? staff.grossTotalPayment.toFixed(2) : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Advance Taken:</strong> <span>INR <%= staff.advance != null ? staff.advance.toFixed(2) : '0.00' %></span></p>
+                    <p><strong>Rent Deduction:</strong> <span>INR <%= staff.rent != null ? staff.rent.toFixed(2) : '0.00' %></span></p>
+                    <p><strong>Other Deductions:</strong></p>
+                    <% if (staff.otherDeductions && staff.otherDeductions.length > 0) { %>
+                        <ul>
+                            <% staff.otherDeductions.forEach(deduction => { %>
+                                <li class="list-item"><%= deduction.type %>: INR <%= deduction.amount.toFixed(2) %> (on <%= new Date(deduction.date).toLocaleDateString() %>)</li>
+                            <% }); %>
+                        </ul>
+                    <% } else { %>
+                        <span class="list-item">None (DATA NOT AVAILABLE)</span>
+                    <% } %>
+                    <p><strong>Total Deductions:</strong> <span>INR <%= staff.totalDeductions != null ? staff.totalDeductions.toFixed(2) : 'DATA NOT AVAILABLE' %></span></p>
+
+                    <p><strong>Additional Payments:</strong></p>
+                    <% if (staff.additionalPayments && staff.additionalPayments.length > 0) { %>
+                        <ul>
+                            <% staff.additionalPayments.forEach(payment => { %>
+                                <li class="list-item"><%= payment.type %>: INR <%= payment.amount.toFixed(2) %> (on <%= new Date(payment.date).toLocaleDateString() %>)</li>
+                            <% }); %>
+                        </ul>
+                    <% } else { %>
+                        <span class="list-item">None (DATA NOT AVAILABLE)</span>
+                    <% } %>
+                </div>
+
+                <div class="detail-group">
+                    <h3>Final Payment Figures</h3>
+                    <p><strong>Total Balance (Net Pay):</strong> <span>INR <%= staff.totalBalance != null ? staff.totalBalance.toFixed(2) : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Rounded Figure:</strong> <span>INR <%= staff.roundedFigure != null ? staff.roundedFigure.toFixed(2) : 'DATA NOT AVAILABLE' %></span></p>
+                    <p><strong>Total Given (This Period):</strong> <span>INR <%= staff.totalGivenThisPeriod != null ? staff.totalGivenThisPeriod.toFixed(2) : 'DATA NOT AVAILABLE' %></span></p>
+                </div>
+
+            </section>
+
+            <div class="action-container">
+                <a href="/admin/staff-management" class="action-btn">
+                    <i class="fas fa-arrow-alt-circle-left"></i> Back to Staff List
+                </a>
+                <button class="action-btn delete-staff-btn" data-id="<%= staff._id %>">
+                    <i class="fas fa-trash-alt"></i> Delete Staff
+                </button>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+
+    // NEW: Calculates the base payment for total hours worked
+staffSchema.virtual('totalHoursPayment').get(function() {
+    // Ensure the necessary data exists to prevent errors
+    if (!this.monthlyHours || this.salaryPerHour == null) {
+        return 0;
+    }
+
+    const { HoursWorked, totalHours } = this.monthlyHours;
+
+    // If staff worked more than or equal to their declared hours...
+    if (HoursWorked >= totalHours) {
+        // ...pay them for their declared target hours.
+        return totalHours * this.salaryPerHour;
+    } 
+});
+
+
+document.addEventListener('DOMContentLoaded', () => {
+        const deleteStaffBtn = document.querySelector('.delete-staff-btn');
+
+        if (deleteStaffBtn) {
+            deleteStaffBtn.addEventListener('click', async (e) => {
+                const staffId = e.currentTarget.dataset.id;
+                if (confirm('Are you sure you want to permanently delete this staff member?')) {
+                    try {
+                        // This fetch call is correct and matches your router.
+                        const response = await fetch(`/admin/api/staff/${staffId}`, {
+                            method: 'DELETE'
+                        });
+                        
+                        const result = await response.json();
+                        if (result.success) {
+                            alert(result.message);
+                            window.location.href = '/admin/staff-management';
+                        } else {
+                            alert('Error: ' + result.message);
+                        }
+                    } catch (error) {
+                        console.error('Error deleting staff member:', error);
+                        alert('An unexpected error occurred during deletion.');
+                    }
+                }
+            });
+        }
+    });
+</script>
+</body>

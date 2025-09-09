@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Credit Transaction</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Your existing styles from addExpense.ejs, with credit-specific adjustments */
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f7f6; color: #333; }
+        .wrapper { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px; }
+        .content { background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); width: 100%; max-width: 700px; } /* Slightly narrower */
+        .admin-header { font-size: 2em; color: #2c3e50; text-align: center; margin-bottom: 30px; }
+        .add-transaction-section h2 { color: #34495e; margin-bottom: 20px; text-align: center; }
+        .add-transaction-form { display: grid; grid-template-columns: 1fr; gap: 20px; } /* Single column grid */
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { margin-bottom: 5px; font-weight: bold; color: #555; }
+        .form-group input[type="text"],
+        .form-group input[type="date"],
+        .form-group input[type="number"],
+        .form-group select,
+        .form-group textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .form-group textarea { resize: vertical; min-height: 60px; }
+        .submit-btn {
+            background-color: #28a745; /* Green for credit */
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            width: fit-content; /* Adjust width to content */
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .submit-btn:hover { background-color: #218838; } /* Darker green on hover */
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="content">
+            <header class="admin-header">Add New Credit Transaction</header>
+
+            <main>
+                <section class="add-transaction-section">
+                    <h2 id="transaction-form-title">Add New Credit Transaction</h2>
+                    <form class="add-transaction-form">
+                        
+                        <input type="hidden" id="transactionType" name="transactionType" value="credit">
+                        <input type="hidden" name="paymentStatus" value="Completed"> <input type="hidden" name="transactionCategory" value="Income"> <div class="form-group">
+                            <label for="transactionBusinessId">Select Business:</label>
+                            <select id="transactionBusinessId" name="businessId" required>
+                                <option value="">Select Business</option>
+                                <% if (businessList && businessList.length > 0) { %>
+                                    <% businessList.forEach(function(business) { %>
+                                        <option value="<%= business._id %>"><%= business.businessName %></option>
+                                    <% }); %>
+                                <% } %>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="transactionDate">Date:</label>
+                            <input type="date" id="transactionDate" name="transactionDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="transactionDetails">Details / Description:</label>
+                            <input type="text" id="transactionDetails" name="transactionDetails" placeholder="e.g., Sales Revenue, Loan Received" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="modeOfPayment">Mode of Payment:</label>
+                            <select id="modeOfPayment" name="modeOfPayment" required>
+                                </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="transactionAmount">Amount (EURO):</label>
+                            <input type="number" id="transactionAmount" name="transactionAmount" step="0.01" min="0" placeholder="e.g., 5000.00" required>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn"><i class="fas fa-plus-circle"></i> Record Credit Transaction</button>
+                    </form>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const transactionTypeInput = document.getElementById('transactionType');
+            const modeOfPaymentSelect = document.getElementById('modeOfPayment');
+            const transactionAmountInput = document.getElementById('transactionAmount');
+
+            const creditPaymentModes = [
+                { value: 'Cash', text: 'Cash' },
+                { value: 'GLORY', text: 'GLORY' },
+                { value: 'Bank Transfer', text: 'Bank Transfer' }, // Added common credit modes
+                { value: 'Online Payment', text: 'Online Payment' },
+                { value: 'Cheque', text: 'Cheque' },
+                { value: 'Other', text: 'Other' }
+            ];
+
+            // Always configure for credit
+            modeOfPaymentSelect.innerHTML = '';
+            creditPaymentModes.forEach(mode => {
+                const option = document.createElement('option');
+                option.value = mode.value;
+                option.textContent = mode.text;
+                modeOfPaymentSelect.appendChild(option);
+            });
+
+            const addTransactionForm = document.querySelector('.add-transaction-form');
+            addTransactionForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(addTransactionForm);
+                const data = {};
+                formData.forEach((value, key) => {
+                    data[key] = value;
+                });
+
+                // Ensure transactionAmount is parsed as a number
+                data.transactionAmount = parseFloat(data.transactionAmount);
+
+                try {
+                    const response = await fetch('/admin/add-transaction', { // Submitting to the same backend endpoint
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        alert(result.message);
+                        addTransactionForm.reset(); // Reset form on success
+                    } else {
+                        alert('Error: ' + result.message);
+                        console.error('Transaction failed:', result.error);
+                    }
+                } catch (error) {
+                    console.error('Network error during transaction submission:', error);
+                    alert('An unexpected error occurred. Please try again.');
+                }
+            });
+
+            // Set current date as default for transactionDate
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            document.getElementById('transactionDate').value = `${year}-${month}-${day}`;
+        });
+    </script>
+</body>
+</html>

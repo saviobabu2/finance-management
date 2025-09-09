@@ -1,0 +1,97 @@
+<body>
+    <div class="wrapper">
+      <!-- Main Content Area -->
+      <div class="content">
+        <header class="admin-header">
+          Business Details
+        </header>
+  
+        <main>
+          <section class="business-details-section">
+            <h2 class="business-name">
+              <%= business.businessName && business.businessName.trim() !== '' ? business.businessName : 'No Business Name' %>
+            </h2>
+  
+            <div class="details-grid">
+              <div class="detail-item">
+                <span class="detail-label"><i class="fas fa-id-card"></i> Business ID:</span>
+                <span class="detail-value">
+                  <%= business._id ? business._id : 'No current data in the DB' %>
+                </span>
+              </div>
+  
+              <div class="detail-item">
+                <span class="detail-label"><i class="fas fa-tag"></i> Type:</span>
+                <span class="detail-value">
+                  <%= business.businessType && business.businessType.trim() !== '' ? business.businessType : 'No current data in the DB' %>
+                </span>
+              </div>
+  
+              <div class="detail-item">
+                <span class="detail-label"><i class="fas fa-envelope"></i> Contact Email:</span>
+                <span class="detail-value">
+                  <%= business.contactEmail && business.contactEmail.trim() !== '' ? business.contactEmail : 'No current data in the DB' %>
+                </span>
+              </div>
+  
+              <!-- Optional fields: use if available in schema -->
+              <div class="detail-item">
+                <span class="detail-label"><i class="fas fa-map-marker-alt"></i> Address:</span>
+                <span class="detail-value">
+                  <%= business.address && business.address.trim() !== '' ? business.address : 'No current data in the DB' %>
+                </span>
+              </div>
+  
+              <div class="detail-item">
+                <span class="detail-label"><i class="fas fa-phone"></i> Phone:</span>
+                <span class="detail-value">
+                  <%= business.phone && business.phone.trim() !== '' ? business.phone : 'No current data in the DB' %>
+                </span>
+              </div>
+  
+              <div class="detail-item">
+                <span class="detail-label"><i class="fas fa-info-circle"></i> Status:</span>
+                <span class="detail-value status-<%= business.businessStatus ? business.businessStatus.toLowerCase() : 'unknown' %>">
+                  <%= business.businessStatus || 'No current data in the DB' %>
+                </span>
+              </div>
+  
+              <div class="detail-item full-width">
+                <span class="detail-label"><i class="fas fa-align-left"></i> Description:</span>
+                <span class="detail-value">
+                  <%= business.description && business.description.trim() !== '' ? business.description : 'No current data in the DB' %>
+                </span>
+              </div>
+            </div>
+  
+            
+  
+            <!-- Action Buttons -->
+            <div class="business-actions">
+              <a href="/admin/staff-management?businessId=<%= business._id %>" class="action-btn staff-management-btn">
+                <i class="fas fa-users-cog"></i> Staff Management
+              </a>
+  
+              <button class="action-btn edit-btn update-profile-btn">
+                <i class="fas fa-user-edit"></i> Update Business Profile
+              </button>
+  
+              <button class="action-btn delete-btn delete-business-btn">
+                <i class="fas fa-trash-alt"></i> Delete Business
+              </button>
+  
+              <a href="/admin/business/<%= business._id %>/manage-departments" class="action-btn delete-btn">
+                <i class="fas fa-sitemap"></i> Manage Departments & JOB ROLES
+              </a>
+
+  
+              <a href="/admin/business-management" class="action-btn back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Businesses
+              </a>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+  

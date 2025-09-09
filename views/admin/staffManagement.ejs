@@ -1,0 +1,221 @@
+<header class="admin-header">
+    Staff Management
+</header>
+
+<section class="staff-list-section">
+    <h2>Registered Staff Members</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Position</th>
+                    <th>Date of Joining</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (staffList && staffList.length > 0) { %>
+                    <% staffList.forEach(function(staff) { %>
+                        <tr data-staff-id="<%= staff._id %>">
+                            <td><%= staff.name %></td>
+                            <td><%= staff.email %></td>
+                            <td><%= staff.phone || 'N/A' %></td>
+                            <td><%= staff.position || 'N/A' %></td>
+                            <td><%= new Date(staff.dateOfJoining).toLocaleDateString('en-GB') %></td>
+                            <td>
+                                <button class="action-btn view-profile-btn" data-id="<%= staff._id %>">
+                                    <i class="fas fa-user-circle"></i> View Profile
+                                </button>
+                            </td>
+                        </tr>
+                    <% }); %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 20px;">No staff members found.</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+    <div class="add-staff-btn-container">
+        <button class="submit-btn add-new-staff-btn"><i class="fas fa-plus-circle"></i> Add New Staff</button>
+    </div>
+</section>
+
+<section class="add-staff-section" style="display: none;">
+    <h2>Add New Staff Member</h2>
+    <form class="add-staff-form">
+        <div class="form-group">
+            <label for="staffName">Staff Name:</label>
+            <input type="text" id="staffName" name="name" required>
+        </div>
+        <div class="form-group">
+            <label for="staffEmail">Email:</label>
+            <input type="email" id="staffEmail" name="email" required>
+        </div>
+        <div class="form-group">
+            <label for="staffPhone">Phone:</label>
+            <input type="tel" id="staffPhone" name="phone" placeholder="e.g., +1234567890">
+        </div>
+        <div class="form-group">
+            <label for="staffPosition">Position:</label>
+            <input type="text" id="staffPosition" name="position" placeholder="e.g., Manager, Developer">
+        </div>
+        <div class="form-group">
+            <label for="staffDateOfJoining">Date of Joining:</label>
+            <input type="date" id="staffDateOfJoining" name="dateOfJoining" required>
+        </div>
+
+        <div class="form-group">
+            <label for="staffSalaryPerHour">Salary Per Hour (Day):</label>
+            <input type="number" id="staffSalaryPerHour" name="salaryPerHour" min="0" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <label for="staffSalaryPerNightHour">Salary Per Hour (Night):</label>
+            <input type="number" id="staffSalaryPerNightHour" name="salaryPerNightHour" min="0" step="0.01" value="0">
+        </div>
+        <div class="form-group">
+            <label for="staffDeclaredHourSalary">Declared Hour Salary:</label>
+            <input type="number" id="staffDeclaredHourSalary" name="declaredHourSalary" min="0" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <label for="staffDeclaredHours">Total Declared Hours (Current Month):</label>
+            <input type="number" id="staffDeclaredHours" name="monthlyHours.totalHours" min="0" step="0.01" value="0">
+        </div>
+        <button type="submit" class="submit-btn"><i class="fas fa-plus-circle"></i> Add Staff</button>
+        <button type="button" class="action-btn cancel-btn cancel-staff-add"><i class="fas fa-times-circle"></i> Cancel</button>
+    </form>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const addNewStaffBtn = document.querySelector('.add-new-staff-btn');
+        const addStaffSection = document.querySelector('.add-staff-section');
+        const staffListSection = document.querySelector('.staff-list-section');
+        const cancelStaffAddBtn = document.querySelector('.cancel-staff-add');
+        const addStaffForm = document.querySelector('.add-staff-form');
+
+        // Elements for salary auto-calculation
+        const daySalaryInput = document.getElementById('staffSalaryPerHour');
+        const nightSalaryInput = document.getElementById('staffSalaryPerNightHour');
+
+        // Event listener to auto-calculate night salary (10% more than day rate)
+        daySalaryInput.addEventListener('input', () => {
+            const dayRate = parseFloat(daySalaryInput.value);
+
+            if (!isNaN(dayRate) && dayRate >= 0) {
+                const nightRate = dayRate * 1.10; // 10% more
+                nightSalaryInput.value = nightRate.toFixed(2);
+            } else {
+                nightSalaryInput.value = '0'; // Reset if day rate is invalid
+            }
+        });
+
+        // Show add staff form
+        addNewStaffBtn.addEventListener('click', () => {
+            staffListSection.style.display = 'none';
+            addStaffSection.style.display = 'block';
+            addStaffForm.reset(); // Clear form fields
+            // Manually trigger input event to set default night salary if day salary has a default
+            daySalaryInput.dispatchEvent(new Event('input'));
+        });
+
+        // Hide add staff form and show list
+        cancelStaffAddBtn.addEventListener('click', () => {
+            addStaffSection.style.display = 'none';
+            staffListSection.style.display = 'block';
+        });
+
+        // Handle Add Staff Form Submission
+        addStaffForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(addStaffForm);
+            const data = {};
+
+            // Manually process FormData to handle nested keys like "monthlyHours.totalHours"
+            // Standard FormData.entries() flattens names, so we need to reconstruct.
+            for (let [key, value] of formData.entries()) {
+                if (key.includes('.')) {
+                    const parts = key.split('.');
+                    let current = data;
+                    for (let i = 0; i < parts.length; i++) {
+                        const part = parts[i];
+                        if (i === parts.length - 1) {
+                            current[part] = value;
+                        } else {
+                            if (!current[part] || typeof current[part] !== 'object') {
+                                current[part] = {};
+                            }
+                            current = current[part];
+                        }
+                    }
+                } else {
+                    data[key] = value;
+                }
+            }
+
+            // Client-side parsing (backend will handle final validation and types)
+            // Ensure numeric fields are correctly parsed as numbers
+            data.salaryPerHour = parseFloat(data.salaryPerHour) || 0;
+            data.salaryPerNightHour = parseFloat(data.salaryPerNightHour) || 0;
+
+            // Handle nested monthlyHours.totalHours
+            if (data.monthlyHours && data.monthlyHours.totalHours) {
+                data.monthlyHours.totalHours = parseFloat(data.monthlyHours.totalHours) || 0;
+            } else {
+                // Ensure monthlyHours object exists even if totalHours is 0 or empty
+                data.monthlyHours = data.monthlyHours || {};
+                data.monthlyHours.totalHours = 0;
+            }
+
+            // Add default values for monthlyHours.HoursWorked, morningHours, nightHours, currentAdvance, currentRent, etc.
+            // These are typically handled by Mongoose defaults, but explicit initialization ensures consistency.
+            data.monthlyHours.HoursWorked = 0;
+            data.morningHours = 0;
+            data.nightHours = 0;
+            data.currentAdvance = 0;
+            data.currentRent = 0;
+            data.currentOtherDeductions = [];
+            data.currentAdditionalPayments = [];
+
+            // For dateOfJoining, ensure it's in a format Mongoose expects (ISO string is good)
+            if (data.dateOfJoining) {
+                data.dateOfJoining = new Date(data.dateOfJoining).toISOString();
+            }
+             // Log data being sent for debugging
+            console.log('Data being sent to backend:', data);
+
+
+            try {
+                const response = await fetch('/admin/api/staff', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (response.ok && result.success) { // Check response.ok for 2xx status codes
+                    alert(result.message);
+                    window.location.reload(); // Reload to show new staff member
+                } else {
+                    alert('Error: ' + (result.message || 'Failed to add staff.'));
+                }
+            } catch (error) {
+                console.error('Error adding staff:', error);
+                alert('An unexpected error occurred. Please try again.');
+            }
+        });
+
+        // Attach event listeners for view profile buttons
+        document.querySelectorAll('.view-profile-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const staffId = e.currentTarget.dataset.id;
+                window.location.href = `/admin/staff/profile/${staffId}`;
+            });
+        });
+    });
+</script>

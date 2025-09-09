@@ -1,0 +1,108 @@
+<main>
+    <!-- Registered Businesses Section -->
+    <section class="business-list-section">
+      <h2>Registered Businesses</h2>
+  
+      <% if (businessList.length === 0) { %>
+        <p style="text-align: center; color: #888;">No businesses registered yet.</p>
+      <% } else { %>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Business Name</th>
+                <th>Type</th>
+                <th>Contact Email</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% businessList.forEach((biz, index) => { %>
+                <tr>
+                  <td><%= "B" + (index + 1).toString().padStart(3, '0') %></td>
+                  <td><%= biz.businessName %></td>
+                  <td><%= biz.businessType %></td>
+                  <td><%= biz.contactEmail %></td>
+                  <td class="status-<%= biz.businessStatus.toLowerCase() %>"><%= biz.businessStatus %></td>
+                  <td>
+                    <a href="/admin/business/<%= biz._id %>/manage-view" class="action-btn view-btn">
+                        <i class="fas fa-eye"></i> View Business Details
+                      </a>
+                   
+                     </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+  
+      <div class="add-business-btn-container">
+        <button class="submit-btn add-new-business-btn">
+          <i class="fas fa-plus-circle"></i> Add New Business
+        </button>
+      </div>
+    </section>
+  
+    <!-- Add Business Form Section -->
+    <section class="add-business-section" style="display: none;">
+      <h2>Add New Business</h2>
+      <form class="add-business-form" method="POST" action="/admin/business-management">
+        <div class="form-group">
+          <label for="businessName">Business Name:</label>
+          <input type="text" id="businessName" name="businessName" required>
+        </div>
+        <div class="form-group">
+          <label for="businessType">Business Type:</label>
+          <input type="text" id="businessType" name="businessType" placeholder="e.g., Restaurant, Supermarket" required>
+        </div>
+        <div class="form-group">
+          <label for="contactEmail">Contact Email:</label>
+          <input type="email" id="contactEmail" name="contactEmail" required>
+        </div>
+        <div class="form-group">
+          <label for="businessStatus">Status:</label>
+          <select id="businessStatus" name="businessStatus" required>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </div>
+  
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <button type="submit" class="submit-btn">
+            <i class="fas fa-plus-circle"></i> Register Business
+          </button>
+          <button type="button" class="action-btn cancel-btn">
+            <i class="fas fa-times-circle"></i> Cancel
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const addNewBtn = document.querySelector('.add-new-business-btn');
+      const formSection = document.querySelector('.add-business-section');
+      const formContainer = document.querySelector('.add-business-btn-container');
+      const cancelBtn = document.querySelector('.add-business-section .cancel-btn');
+      const form = document.querySelector('.add-business-form');
+  
+      if (addNewBtn && formSection && formContainer && cancelBtn && form) {
+        addNewBtn.addEventListener('click', () => {
+          formSection.style.display = 'block';
+          formContainer.style.display = 'none';
+        });
+  
+        cancelBtn.addEventListener('click', () => {
+          formSection.style.display = 'none';
+          formContainer.style.display = 'block';
+          form.reset();
+        });
+      }
+    });
+  </script>
+  

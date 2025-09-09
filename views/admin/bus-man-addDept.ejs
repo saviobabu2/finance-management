@@ -1,0 +1,48 @@
+<body>
+    <div class="wrapper">
+       
+
+        <!-- Main Content Area -->
+        <div class="content">
+            <header class="admin-header">
+                Add Department to Business
+            </header>
+
+            <main>
+                <section class="add-department-section">
+                    <h2 class="business-name">Adding Departments to <%= business.businessName %></h2>
+                    <form action="/admin/business/<%= business._id %>/department/add" method="POST" class="add-department-form">
+                        <input type="hidden" name="businessId" value="<%= business._id %>">
+
+                        <div class="form-group department-list-container">
+                            <label>Select Departments to Add:</label>
+                            <% if (departments && departments.length > 0) { %>
+                                <div class="department-checkbox-grid">
+                                    <% departments.forEach(function(dept) { %>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="dept_<%= dept._id %>" name="departmentIds" value="<%= dept._id %>"
+                                                   <%= business.departments.some(bDept => bDept.deptId.equals(dept._id)) ? 'checked disabled' : '' %>>
+                                            <label for="dept_<%= dept._id %>">
+                                                <strong><%= dept.name %></strong> (<%= dept.head || 'No Head' %>)
+                                                <%= business.departments.some(bDept => bDept.deptId.equals(dept._id)) ? ' - Already Added' : '' %>
+                                            </label>
+                                        </div>
+                                    <% }); %>
+                                </div>
+                            <% } else { %>
+                                <p class="no-data-message">No departments found in the database. Please add departments first.</p>
+                            <% } %>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn"><i class="fas fa-plus-circle"></i> Add Selected Departments</button>
+                            <a href="/business-details?id=<%= business._id %>" class="action-btn cancel-btn"><i class="fas fa-times-circle"></i> Cancel</a>
+                        </div>
+                    </form>
+                </section>
+            </main>
+
+            
+        </div>
+    </div>
+</body>

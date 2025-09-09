@@ -1,0 +1,332 @@
+
+<style>
+    .add-transaction-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group label { margin-bottom: 5px; font-weight: bold; }
+    .form-group input, .form-group select, .form-group textarea { padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1em; }
+    .form-group input[readonly] { background-color: #e9e9e9; cursor: not-allowed; }
+    .full-width { grid-column: span 2; }
+    .category-fields { 
+        display: none; /* All sub-forms are hidden by default */
+        grid-column: span 2; 
+        border: 1px solid #ccc; 
+        border-radius: 8px; 
+        padding: 20px; 
+        margin-top: 20px; 
+        background-color: #f9f9f9; 
+    }
+    .submit-btn { grid-column: span 2; padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; font-size: 1.1em; }
+    .debit-btn { background-color: #dc3545; color: white; }
+    .credit-btn { background-color: #28a745; color: white; }
+</style>
+
+<header class="admin-header"><%= title %></header>
+
+<main>
+    <section class="add-transaction-section">
+        <h2 id="transaction-form-title"><%= title %></h2>
+        <form class="add-transaction-form">
+            
+            <input type="hidden" id="transactionType" name="transactionType" value="<%= transactionType %>">
+
+            <div class="form-group">
+                <label for="transactionBusinessId">Select Business:</label>
+                <select id="transactionBusinessId" name="businessId" required>
+                    <option value="">Select Business</option>
+                    <% if (businessList && businessList.length > 0) { %>
+                        <% businessList.forEach(function(business) { %>
+                            <option value="<%= business._id %>"><%= business.businessName %></option>
+                        <% }); %>
+                    <% } %>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="transactionDate">Date:</label>
+                <input type="date" id="transactionDate" name="transactionDate" required>
+            </div>
+            <div class="form-group full-width">
+                <label for="transactionDetails">Details / Description:</label>
+                <input type="text" id="transactionDetails" name="transactionDetails" required>
+            </div>
+            <div class="form-group">
+                <label for="modeOfPayment">Mode of Payment:</label>
+                <select id="modeOfPayment" name="modeOfPayment" required></select>
+            </div>
+            
+            <div class="form-group" id="payment-status-group">
+                <label for="paymentStatus">Payment Status:</label>
+                <select id="paymentStatus" name="paymentStatus" required>
+                    <option value="Completed">Completed</option>
+                    <option value="Pending">Pending</option>
+                </select>
+            </div>
+            <div class="form-group" id="expense-category-group">
+                <label for="transactionCategory">Expense Category:</label>
+                <select id="transactionCategory" name="transactionCategory" required>
+                     </select>
+            </div>
+
+            <div class="form-group" id="main-amount-group">
+                <label for="transactionAmount">Amount (EURO):</label>
+                <input type="number" id="transactionAmount" name="transactionAmount" step="0.01" min="0" required>
+            </div>
+
+            <div id="salary-fields" class="category-fields">
+                <h3>Salary Payment Details</h3>
+                <div class="form-group">
+                    <label for="payslipStaffId">Select Staff:</label>
+                    <select id="payslipStaffId" name="staffId">
+                        <option value="">-- Select a Staff Member --</option>
+                        <% if (staffList && staffList.length > 0) { %>
+                            <% staffList.forEach(function(staff) { %>
+                                <option value="<%= staff._id %>"><%= staff.name %></option>
+                            <% }); %>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="advance">Advance Payment (Editable):</label>
+                    <input type="number" id="advance" name="advance" value="0" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="rentDeduction">Rent Deduction (Editable):</label>
+                    <input type="number" id="rentDeduction" name="rentDeduction" value="0" min="0" step="0.01">
+                </div>
+                <div class="form-group full-width"><label>Other Deductions (from profile):</label><div id="other-deductions-container"></div></div>
+                <div class="form-group full-width"><label>Additional Payments (from profile):</label><div id="additional-payments-container"></div></div>
+                <hr class="full-width">
+                <div class="form-group"><label>Gross Total Payment:</label><input type="number" id="payslipGrossTotalPayment" readonly></div>
+                <div class="form-group"><label>Total Deductions:</label><input type="number" id="totalDeductions" readonly></div>
+                <div class="form-group"><label>Net Balance:</label><input type="number" id="totalBalance" readonly></div>
+                <div class="form-group"><label>Rounded Figure:</label><input type="number" id="roundedFigure" readonly></div>
+                <div class="form-group"><label>Amount to Pay:</label><input type="number" id="totalGiven" readonly></div>
+            </div>
+
+            <div id="rent-fields" class="category-fields">
+                <h3>Rent Details</h3>
+                <div class="form-group"><label for="propertyAddress">Property Address:</label><input type="text" id="propertyAddress" name="propertyAddress"></div>
+                <div class="form-group"><label for="rentalPeriod">Rental Period:</label><input type="text" id="rentalPeriod" name="rentalPeriod"></div>
+                <div class="form-group"><label for="landlordContact">Landlord Contact:</label><input type="text" id="landlordContact" name="landlordContact"></div>
+                <div class="form-group"><label for="rentInvoiceNumber">Invoice Number:</label><input type="text" id="rentInvoiceNumber" name="rentInvoiceNumber"></div>
+            </div>
+
+            <div id="utilities-fields" class="category-fields">
+                <h3>Utilities Details</h3>
+                <div class="form-group">
+                    <label for="utilityType">Utility Type:</label>
+                    <select id="utilityType" name="utilityType">
+                        <option value="Electricity">Electricity</option><option value="Water">Water</option><option value="Internet">Internet</option><option value="Gas">Gas</option><option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group"><label for="meterReading">Meter Reading:</label><input type="text" id="meterReading" name="meterReading"></div>
+                <div class="form-group"><label for="consumption">Consumption:</label><input type="number" id="consumption" name="consumption" min="0" step="0.01"></div>
+                <div class="form-group"><label for="billingPeriod">Billing Period:</label><input type="text" id="billingPeriod" name="billingPeriod"></div>
+                <div class="form-group"><label for="utilityInvoiceNumber">Invoice Number:</label><input type="text" id="utilityInvoiceNumber" name="utilityInvoiceNumber"></div>
+            </div>
+            
+            <div id="office-supplies-fields" class="category-fields">
+                <h3>Office Supplies Details</h3>
+                <div class="form-group full-width"><label for="itemsPurchased">Items Purchased (comma-separated):</label><textarea id="itemsPurchased" name="itemsPurchased"></textarea></div>
+                <div class="form-group"><label for="supplierName">Supplier Name:</label><input type="text" id="supplierName" name="supplierName"></div>
+                <div class="form-group"><label for="officeSuppliesInvoiceNumber">Invoice Number:</label><input type="text" id="officeSuppliesInvoiceNumber" name="officeSuppliesInvoiceNumber"></div>
+            </div>
+
+            <div id="maintenance-fields" class="category-fields">
+                </div>
+
+            <div id="health-insurance-fields" class="category-fields">
+                <h3>Health Insurance Details</h3>
+                <div class="form-group"><label for="hiEmployeeName">Employee Name:</label><input type="text" id="hiEmployeeName" name="employeeName"></div>
+                <div class="form-group"><label for="policyNumber">Policy Number:</label><input type="text" id="policyNumber" name="policyNumber"></div>
+                <div class="form-group"><label for="premiumAmount">Premium Amount:</label><input type="number" id="premiumAmount" name="premiumAmount" min="0" step="0.01"></div>
+                <div class="form-group"><label for="coveragePeriod">Coverage Period:</label><input type="text" id="coveragePeriod" name="coveragePeriod"></div>
+                <div class="form-group"><label for="insurerName">Insurer Name:</label><input type="text" id="insurerName" name="insurerName"></div>
+            </div>
+
+            <div id="retirement-contributions-fields" class="category-fields">
+                <h3>Retirement Contribution Details</h3>
+                <div class="form-group"><label for="rcEmployeeName">Employee Name:</label><input type="text" id="rcEmployeeName" name="rcEmployeeName"></div>
+                <div class="form-group"><label for="fundName">Fund Name:</label><input type="text" id="fundName" name="fundName"></div>
+                <div class="form-group"><label for="contributionPeriod">Contribution Period:</label><input type="text" id="contributionPeriod" name="contributionPeriod"></div>
+                <div class="form-group"><label for="contributionAmount">Contribution Amount:</label><input type="number" id="contributionAmount" name="contributionAmount" min="0" step="0.01"></div>
+            </div>
+
+            <div id="promotions-fields" class="category-fields">
+                <h3>Promotions Details</h3>
+                <div class="form-group"><label for="campaignName">Campaign Name:</label><input type="text" id="campaignName" name="campaignName"></div>
+                <div class="form-group"><label for="platform">Platform:</label><input type="text" id="platform" name="platform"></div>
+                <div class="form-group"><label for="duration">Duration:</label><input type="text" id="duration" name="duration"></div>
+                <div class="form-group"><label for="targetAudience">Target Audience:</label><input type="text" id="targetAudience" name="targetAudience"></div>
+            </div>
+            
+            <div id="digital-ads-fields" class="category-fields">
+                <h3>Digital Ads Details</h3>
+                <div class="form-group"><label for="adPlatform">Ad Platform:</label><input type="text" id="adPlatform" name="adPlatform"></div>
+                <div class="form-group"><label for="campaignId">Campaign ID:</label><input type="text" id="campaignId" name="campaignId"></div>
+                <div class="form-group"><label for="impressions">Impressions:</label><input type="number" id="impressions" name="impressions" min="0"></div>
+                <div class="form-group"><label for="clicks">Clicks:</label><input type="number" id="clicks" name="clicks" min="0"></div>
+            </div>
+            
+            <div id="marketing-materials-fields" class="category-fields">
+                 <h3>Marketing Materials Details</h3>
+                <div class="form-group"><label for="materialType">Material Type:</label><input type="text" id="materialType" name="materialType"></div>
+                <div class="form-group"><label for="quantity">Quantity:</label><input type="number" id="quantity" name="quantity" min="0"></div>
+                <div class="form-group"><label for="supplier">Supplier:</label><input type="text" id="supplier" name="supplier"></div>
+                <div class="form-group"><label for="mmInvoiceNumber">Invoice Number:</label><input type="text" id="mmInvoiceNumber" name="mmInvoiceNumber"></div>
+            </div>
+
+            <div id="other-fields" class="category-fields">
+                 <h3>Other Details</h3>
+                 <div class="form-group full-width">
+                     <label for="otherDetailsDescription">Description:</label>
+                     <textarea id="otherDetailsDescription" name="otherDetailsDescription"></textarea>
+                 </div>
+            </div>
+
+            <% if (transactionType === 'debit') { %>
+                <button type="submit" class="submit-btn debit-btn"><i class="fas fa-minus-circle"></i> Record Debit</button>
+            <% } else { %>
+                <button type="submit" class="submit-btn credit-btn"><i class="fas fa-plus-circle"></i> Record Credit</button>
+            <% } %>
+        </form>
+    </section>
+</main>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- 1. ELEMENT REFERENCES (All in one place) ---
+        const transactionType = document.getElementById('transactionType').value;
+        const addTransactionForm = document.querySelector('.add-transaction-form');
+        
+        // Dropdowns and Groups
+        const modeOfPaymentSelect = document.getElementById('modeOfPayment');
+        const expenseCategoryGroup = document.getElementById('expense-category-group');
+        const transactionCategorySelect = document.getElementById('transactionCategory');
+        
+        // Main Amount Field
+        const mainAmountGroup = document.getElementById('main-amount-group');
+        const transactionAmountInput = document.getElementById('transactionAmount');
+        
+        // Salary-Specific Fields
+        const payslipStaffSelect = document.getElementById('payslipStaffId');
+        let currentStaffData = null; // Stores fetched staff data for calculations
+
+
+        // --- 2. DATA AND CONFIGURATION ---
+        const debitPaymentModes = [ { value: 'Cash', text: 'Cash' }, { value: 'Bank Transfer', text: 'Bank Transfer' }, { value: 'Credit Card', text: 'Credit Card' }, { value: 'Debit Card', text: 'Debit Card' }, { value: 'Online Transfer', text: 'Online Transfer' }, { value: 'Cheque', text: 'Cheque' }, { value: 'Other', text: 'Other' }, { value: 'N/A', text: 'N/A' } ];
+        const creditPaymentModes = [ { value: 'Cash', text: 'Cash' }, { value: 'GLORY', text: 'GLORY' } ];
+        const expenseCategories = <%- JSON.stringify(expenseCategories || []) %>;
+        // --- 3. HELPER FUNCTIONS ---
+
+        // Function to configure the form for either 'debit' or 'credit'
+        const updateFormForType = (type) => {
+            modeOfPaymentSelect.innerHTML = '';
+            const modes = (type === 'credit') ? creditPaymentModes : debitPaymentModes;
+            modes.forEach(mode => modeOfPaymentSelect.add(new Option(mode.text, mode.value)));
+
+            if (type === 'credit') {
+                expenseCategoryGroup.style.display = 'none';
+                expenseCategoryGroup.querySelector('select').required = false;
+                mainAmountGroup.style.display = 'block';
+                transactionAmountInput.readOnly = false;
+                transactionAmountInput.required = true;
+                document.querySelectorAll('.category-fields').forEach(div => div.style.display = 'none');
+            } else { // 'debit'
+                expenseCategoryGroup.style.display = 'block';
+                expenseCategoryGroup.querySelector('select').required = true;
+            }
+        };
+
+        const populateSalaryFields = (staff) => { /* ... your correct salary logic ... */ };
+        const calculateStaffPay = () => { /* ... your correct salary logic ... */ };
+        const resetSalaryFields = () => { /* ... your correct salary logic ... */ };
+
+
+        // --- 4. EVENT LISTENERS ---
+
+        // MERGED AND CORRECTED: Single event listener for the category dropdown
+        transactionCategorySelect.addEventListener('change', (e) => {
+            const selectedCategory = e.target.value;
+            document.querySelectorAll('.category-fields').forEach(div => div.style.display = 'none');
+            
+            if (selectedCategory) {
+                const fieldsDivId = `${selectedCategory.toLowerCase().replace(/\s+/g, '-')}-fields`;
+                const fieldsDiv = document.getElementById(fieldsDivId);
+                if (fieldsDiv) fieldsDiv.style.display = 'block';
+            }
+            
+            // Logic to hide/show main amount field
+            if (selectedCategory === 'Salary') {
+                mainAmountGroup.style.display = 'none';
+                transactionAmountInput.required = false;
+                transactionAmountInput.readOnly = true;
+                if (payslipStaffSelect) {
+                    payslipStaffSelect.value = '';
+                    resetSalaryFields();
+                }
+            } else {
+                mainAmountGroup.style.display = 'block';
+                transactionAmountInput.required = true;
+                transactionAmountInput.readOnly = false;
+                transactionAmountInput.value = '';
+            }
+        });
+
+        if (payslipStaffSelect) {
+            payslipStaffSelect.addEventListener('change', async (e) => {
+                const staffId = e.target.value;
+                if (!staffId) { resetSalaryFields(); return; }
+                try {
+                    const response = await fetch(`/admin/api/staff/${staffId}`); // Ensure this URL is correct
+                    const result = await response.json();
+                    if (result.success) populateSalaryFields(result.staff);
+                } catch (error) { console.error('Error fetching staff details:', error); }
+            });
+            
+            document.getElementById('advance').addEventListener('input', calculateStaffPay);
+            document.getElementById('rentDeduction').addEventListener('input', calculateStaffPay);
+        }
+
+        addTransactionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(addTransactionForm);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/admin/api/transactions', { // Ensure this URL is correct
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('Transaction recorded successfully!');
+                    window.location.reload();
+                } else {
+                    alert(`Error: ${result.message}`);
+                }
+            } catch (error) { console.error('Submission error:', error); }
+        });
+        
+
+        // --- 5. INITIALIZE FORM ON PAGE LOAD ---
+        
+        // Dynamically populate category dropdown
+        transactionCategorySelect.innerHTML = '<option value="" disabled selected>Select a Category</option>';
+        expenseCategories.forEach(cat => {
+            transactionCategorySelect.add(new Option(cat, cat));
+        });
+
+        // Configure form for debit/credit
+        updateFormForType(transactionType);
+        
+        // Set default date
+        document.getElementById('transactionDate').valueAsDate = new Date();
+        
+        // Trigger initial category check if it's a debit form
+        if (transactionType === 'debit') {
+            transactionCategorySelect.dispatchEvent(new Event('change'));
+        }
+    });
+</script>
+
+

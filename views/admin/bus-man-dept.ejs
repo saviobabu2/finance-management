@@ -1,0 +1,62 @@
+
+
+<div class="wrapper">
+  <div class="content">
+    <header class="admin-header">
+      <h2>Manage Departments & Job Roles - <%= business.businessName %></h2>
+    </header>
+
+    <main>
+      <section class="departments-section">
+        <% if (departmentList.length === 0) { %>
+          <p class="no-data-msg">No departments added yet.</p>
+        <% } else { %>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Department Name</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% departmentList.forEach((dept, index) => { %>
+                  <tr>
+                    <td><%= index + 1 %></td>
+                    <td><%= dept.name %></td>
+                    <td>
+                      <a href="/admin/department/<%= dept._id %>/edit" class="action-btn edit-btn">
+                        <i class="fas fa-edit"></i> Edit
+                      </a>
+                      <form action="/admin/department/<%= dept._id %>/delete" method="POST" style="display:inline;">
+                        <button type="submit" class="action-btn delete-btn" onclick="return confirm('Are you sure?')">
+                          <i class="fas fa-trash-alt"></i> Delete
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+    
+
+        <div class="add-department-btn-container">
+          <a href="/admin/business/<%= business._id %>/backDepartment/view" class="submit-btn">
+            <i class="fas fa-plus-circle"></i>VIEW BACKEND DEPARTMENTS
+          </a>
+        </div>
+        
+        <div class="back-btn-container">
+          <a href="/admin/business/<%= business._id %>/manage-view" class="action-btn back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Business View
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+
